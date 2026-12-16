@@ -1,5 +1,5 @@
 'use strict';
-const MAPW = 20, MAPH = 15, TILE = 8;
+const MAPW = 32, MAPH = 15, TILE = 8;
 const HUD_H = 24;
 const OY = HUD_H;
 const START_MONEY = 150000;
@@ -43,10 +43,11 @@ this.nextCustId = 1;
 this.buildGrid();
 this.addFurn('meja', 4, 7);
 this.addFurn('meja', 8, 7);
-this.addFurn('kompor', 14, 2);
-this.addFurn('counter', 14, 4);
-this.addFurn('kasir', 10, 11);
-this.addFurn('rak', 17, 2);
+this.addFurn('meja', 12, 7);
+this.addFurn('kompor', 22, 2);
+this.addFurn('counter', 22, 4);
+this.addFurn('kasir', 14, 9);
+this.addFurn('rak', 28, 2);
 this.player = { x: 10.5 * TILE, y: 9.5 * TILE, dir: 'd', frame: 0, animT: 0, serving: null };
 }
 doorRow() {
@@ -60,16 +61,16 @@ g.push([]);
 for (let x = 0; x < MAPW; x++) {
 let v = 0;
 if (y === 0 || x === 0 || x === MAPW - 1 || y === bottom) v = 1;
-else if (x >= 12 && x <= 18 && y >= 1 && y <= 5) v = 3;
+else if (x >= 20 && x <= 30 && y >= 1 && y <= 5) v = 3;
 else if (y > bottom) v = 5;
 g[y].push(v);
 }
 }
-g[bottom][10] = 2;
-g[bottom - 1][10] = 4;
+g[bottom][16] = 2;
+g[bottom - 1][16] = 4;
 this.grid = g;
 }
-doorCell() { return { x: 10, y: this.doorRow() }; }
+doorCell() { return { x: 16, y: this.doorRow() }; }
 addFurn(defId, gx, gy) {
 const def = FURNITURE[defId];
 const inst = { id: 'f' + (this.furn.length + 1), defId, gx, gy, def };
