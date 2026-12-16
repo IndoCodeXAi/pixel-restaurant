@@ -1,6 +1,8 @@
 name: Build Pixel Restaurant (Phaser)
 
 on:
+  push:
+    branches: [phaser-rebuild]
   workflow_dispatch:
 
 jobs:
@@ -25,6 +27,16 @@ jobs:
           java-version: '17'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
+      - name: Bundle libraries (Phaser + Howler) offline
+        run: |
+          mkdir -p app/src/main/assets/www/js/lib
+          curl -sfL --retry 3 https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js -o app/src/main/assets/www/js/lib/phaser.min.js
+          curl -sfL --retry 3 https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js -o app/src/main/assets/www/js/lib/howler.min.js
+          ls -la app/src/main/assets/www/js/lib
+      - name: Generate chiptune SFX
+        run: python3 tools/gen_sfx.py
+      - name: Set up JDK 17 (env)
+        run: echo "JAVA_HOME=$(dirname $(dirname $(readlink -f $(which java))))" >> $GITHUB_ENV
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
       - name: Rename APK
@@ -38,8 +50,8 @@ jobs:
             ## PIXEL RESTAURANT v2.1 (Phaser) - 16:9 UX Rebuild
             - Layar 16:9 (160x90), piksel ~2x lebih besar dengan kamera zoom mengikuti pemain
             - D-Pad permukaan geser 8 arah (multi-touch, tidak perlu tekan tepat di tengah)
-            - Tombol A/B lebih besar + umpan balik visual
-            - Ruangan diperlebar jadi 32x15 tile
+            - Tombol A/B lebih besar + umpan balik visual saat ditekan
+            - Ruangan diperlebar jadi 32x15 tile, dapur & pintu diposisikan ulang
           files: PixelRestaurant-Phaser-v2.1-build${{ github.run_number }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
