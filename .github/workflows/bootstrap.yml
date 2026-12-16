@@ -29,16 +29,9 @@ jobs:
       - name: Extract sources into repo root
         run: |
           tar xzf source.tar.gz
-          rm -f source.tar.gz payload-url.txt .github/workflows/bootstrap.yml
+          rm -f source.tar.gz payload-url.txt .github/workflows/build.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Add PixelRestaurant full source (Kotlin Android, Game Boy edition)"
           git push
-
-      - name: Trigger APK build
-        run: |
-          sleep 10
-          gh workflow run "Build APK" --ref main
-        env:
-          GH_TOKEN: ${{ github.token }}
