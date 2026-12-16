@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Pixel Restaurant - Game Boy Edition</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;background:#8bac0f;overflow:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column;background:#5a7d1e;}
+  #screen{flex:1;display:flex;align-items:center;justify-content:center;background:#8bac0f;min-height:0;}
+  #screen canvas{image-rendering:pixelated;image-rendering:crisp-edges;}
+  #pad{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+    padding:4px 10px 8px;background:#9bbc0f;border-top:3px solid #306230;}
+  .dpad{position:relative;width:126px;height:126px;}
+  .dbtn{position:absolute;width:42px;height:42px;background:#0f380f;border:2px solid #306230;
+    color:#9bbc0f;font:bold 15px monospace;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;}
+  .dbtn:active,.dbtn.on{background:#306230;}
+  #up{left:42px;top:0}#down{left:42px;bottom:0}#left{left:0;top:42px}#right{right:0;top:42px}
+  #midc{position:absolute;left:42px;top:42px;width:42px;height:42px;background:#306230;border-radius:4px;}
+  .ab{display:flex;gap:12px;align-items:flex-end;}
+  .abtn{width:56px;height:56px;border-radius:50%;background:#0f380f;border:3px solid #306230;
+    color:#9bbc0f;font:bold 20px monospace;display:flex;align-items:center;justify-content:center;}
+  .abtn:active,.abtn.on{background:#306230;transform:scale(.95);}
+  .mid{display:flex;flex-direction:column;gap:6px;align-items:center;}
+  .sbtn{padding:5px 14px;border-radius:10px;background:#0f380f;border:2px solid #306230;
+    color:#8bac0f;font:bold 11px monospace;letter-spacing:1px;}
+  .sbtn:active,.sbtn.on{background:#306230;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="screen"></div>
+  <div id="pad">
+    <div class="dpad">
+      <div class="dbtn" id="up">&#9650;</div>
+      <div class="dbtn" id="left">&#9664;</div>
+      <div class="dbtn" id="right">&#9654;</div>
+      <div class="dbtn" id="down">&#9660;</div>
+      <div id="midc"></div>
+    </div>
+    <div class="mid">
+      <div class="sbtn" id="select">SELECT</div>
+      <div class="sbtn" id="start">START</div>
+    </div>
+    <div class="ab">
+      <div class="abtn" id="b">B</div>
+      <div class="abtn" id="a">A</div>
+    </div>
+  </div>
+</div>
+<script src="js/lib/phaser.min.js"></script>
+<script src="js/lib/howler.min.js"></script>
+<script src="js/gb.js"></script>
+<script src="js/data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
