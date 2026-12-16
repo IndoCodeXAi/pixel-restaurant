@@ -1,69 +1,45 @@
-name: Build APK (Phaser)
+name: Build Pixel Restaurant (Phaser)
 
 on:
-  push:
-    branches: [phaser-rebuild]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 17
+      - uses: actions/checkout@v4
+      - name: Cleanup bootstrap leftovers
+        run: |
+          rm -rf pr-phaser payload2-url.txt bootstrap.yml bootstrap2.yml || true
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: cleanup bootstrap leftovers [skip ci]" && git push || true
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Setup Gradle 8.6
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.6'
-
-      - name: Cleanup bootstrap leftovers
-        run: rm -rf pr-phaser payload2-url.txt bootstrap2.yml
-
-      - name: Generate chiptune SFX (deterministic)
-        run: python3 tools/gen_sfx.py
-
-      - name: Download Phaser & Howler (build-time only, runtime offline)
-        run: |
-          mkdir -p app/src/main/assets/www/js/lib
-          curl -sfL https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js -o app/src/main/assets/www/js/lib/phaser.min.js
-          curl -sfL https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js -o app/src/main/assets/www/js/lib/howler.min.js
-          ls -la app/src/main/assets/www/js/lib
-          test $(stat -c%s app/src/main/assets/www/js/lib/phaser.min.js) -gt 500000
-          test $(stat -c%s app/src/main/assets/www/js/lib/howler.min.js) -gt 10000
-
-      - name: Build APK
+      - name: Build debug APK
         run: gradle assembleDebug --no-daemon
-
       - name: Rename APK
-        run: |
-          mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/PixelRestaurant-Phaser-v2.0-build${GITHUB_RUN_NUMBER}.apk
-          ls -la dist
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: pixel-restaurant-phaser-apk
-          path: dist/*.apk
-
+        run: cp app/build/outputs/apk/debug/app-debug.apk PixelRestaurant-Phaser-v2.1-build${{ github.run_number }}.apk
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: phaser-v2.0-build${{ github.run_number }}
-          name: Pixel Restaurant Phaser v2.0 build ${{ github.run_number }}
-          files: dist/*.apk
+          tag_name: phaser-v2.1-build${{ github.run_number }}
+          name: Pixel Restaurant Phaser v2.1 build ${{ github.run_number }}
           body: |
-            Rebuild engine dengan **Phaser 3.80.1** + **Howler.js 2.2.4** (dibundel offline di WebView).
-            APK ARM64 (Android 8.0+), gaya visual Game Boy 1989 160x144, 4 tingkat hijau.
+            ## PIXEL RESTAURANT v2.1 (Phaser) - 16:9 UX Rebuild
+            - Layar 16:9 (160x90), piksel ~2x lebih besar dengan kamera zoom mengikuti pemain
+            - D-Pad permukaan geser 8 arah (multi-touch, tidak perlu tekan tepat di tengah)
+            - Tombol A/B lebih besar + umpan balik visual
+            - Ruangan diperlebar jadi 32x15 tile
+          files: PixelRestaurant-Phaser-v2.1-build${{ github.run_number }}.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
