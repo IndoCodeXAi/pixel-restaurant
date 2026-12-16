@@ -1,6 +1,5 @@
-/* dialog.js — Dialog gaya Game Boy (panel, pilihan, navigasi D-Pad) */
+/* dialog.js — Dialog gaya Game Boy (panel 160x90, navigasi D-Pad) */
 'use strict';
-
 class GbDialog {
   constructor(scene, opts) {
     this.scene = scene;
@@ -9,7 +8,7 @@ class GbDialog {
     this.objs = [];
     this.container = scene.add.container(0, 0).setDepth(900);
     const g = scene.add.graphics();
-    const X = 10, Y = 30, W = 140, H = 88;
+    const X = 8, Y = 16, W = 144, H = 66;
     g.fillStyle(GB.i0, 1); g.fillRect(X, Y, W, H);
     g.fillStyle(GB.i3, 1); g.fillRect(X + 2, Y + 2, W - 4, H - 4);
     g.fillStyle(GB.i0, 1); g.fillRect(X + 2, Y + 2, W - 4, 11);
@@ -17,12 +16,7 @@ class GbDialog {
     this.panel = { X: X + 6, Y: Y, W: W - 12, H: H };
     this.refresh();
   }
-
-  destroy() {
-    this.container.destroy();
-    this.objs = [];
-  }
-
+  destroy() { this.container.destroy(); this.objs = []; }
   refresh() {
     this.objs.forEach(o => o.destroy());
     this.objs = [];
@@ -30,21 +24,16 @@ class GbDialog {
     const tx = this.panel.X, ty = this.panel.Y;
     this.objs.push(this.scene.add.bitmapText(tx, ty + 3, 'f3', o.title || ''));
     const items = o.items || [];
-    const start = Math.max(0, Math.min(this.sel - 3, items.length - 6));
-    for (let i = start; i < Math.min(items.length, start + 6); i++) {
+    const start = Math.max(0, Math.min(this.sel - 2, items.length - 4));
+    for (let i = start; i < Math.min(items.length, start + 4); i++) {
       const row = i - start;
       const it = items[i];
       const prefix = (i === this.sel) ? '>' : ' ';
-      this.objs.push(this.scene.add.bitmapText(tx, ty + 16 + row * 9, 'f0', prefix + it.label));
-      if (it.info)
-        this.objs.push(this.scene.add.bitmapText(tx + 4, ty + 22 + row * 9, 'f0', it.info));
+      this.objs.push(this.scene.add.bitmapText(tx, ty + 15 + row * 10, 'f0', prefix + it.label));
+      if (it.info) this.objs.push(this.scene.add.bitmapText(tx + 4, ty + 21 + row * 10, 'f0', it.info));
     }
-    if (o.footer) {
-      const fh = this.panel.H - 12;
-      this.objs.push(this.scene.add.bitmapText(tx, ty + fh, 'f0', o.footer));
-    }
+    if (o.footer) this.objs.push(this.scene.add.bitmapText(tx, ty + 55, 'f0', o.footer));
   }
-
   handle(btns) {
     const o = this.opts;
     for (const b of btns) {

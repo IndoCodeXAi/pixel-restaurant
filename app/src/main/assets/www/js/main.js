@@ -1,4 +1,4 @@
-/* main.js — Input Game Boy, SFX Howler, konfigurasi Phaser */
+/* main.js — Input Game Boy (D-Pad geser 8 arah, multi-touch), SFX, konfigurasi Phaser */
 'use strict';
 
 const Input = {
@@ -6,24 +6,77 @@ const Input = {
   edges: [],
   press(b) { if (!this.held[b]) this.edges.push(b); this.held[b] = true; },
   release(b) { this.held[b] = false; },
-  consume() { const e = this.edges.slice(); this.edges.length = 0; return e; }
+  consume() { const e = this.edges.slice(); this.edges.length = 0; return e; },
+  setHeld(b, on) {
+    if (on && !this.held[b]) this.press(b);
+    else if (!on && this.held[b]) this.release(b);
+  }
 };
+
+const DIRS = ['up', 'down', 'left', 'right'];
+const dpadEl = document.getElementById('dpad');
+const arrEls = {
+  up: document.getElementById('d-up'), down: document.getElementById('d-down'),
+  left: document.getElementById('d-left'), right: document.getElementById('d-right')
+};
+let dpadPointer = null;
+
+function dpadEval(x, y) {
+  const r = dpadEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const dx = x - cx, dy = y - cy;
+  const dead = r.width * 0.09;
+  const dist = Math.hypot(dx, dy);
+  const nx = dist > dead ? dx / dist : 0;
+  const ny = dist > dead ? dy / dist : 0;
+  const TH = 0.38;
+  Input.setHeld('left', nx < -TH);
+  Input.setHeld('right', nx > TH);
+  Input.setHeld('up', ny < -TH);
+  Input.setHeld('down', ny > TH);
+  arrEls.up.classList.toggle('on', ny < -TH);
+  arrEls.down.classList.toggle('on', ny > TH);
+  arrEls.left.classList.toggle('on', nx < -TH);
+  arrEls.right.classList.toggle('on', nx > TH);
+}
+function dpadClear() {
+  DIRS.forEach(b => Input.setHeld(b, false));
+  Object.values(arrEls).forEach(el => el.classList.remove('on'));
+}
+dpadEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (dpadPointer !== null) return;
+  dpadPointer = e.pointerId;
+  try { dpadEl.setPointerCapture(e.pointerId); } catch (err) {}
+  dpadEval(e.clientX, e.clientY);
+});
+dpadEl.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== dpadPointer) return;
+  e.preventDefault();
+  dpadEval(e.clientX, e.clientY);
+});
+const dpadEnd = (e) => {
+  if (e.pointerId !== dpadPointer) return;
+  dpadPointer = null;
+  dpadClear();
+};
+dpadEl.addEventListener('pointerup', dpadEnd);
+dpadEl.addEventListener('pointercancel', dpadEnd);
+
+function bindBtn(id) {
+  const el = document.getElementById(id);
+  const down = (e) => { e.preventDefault(); Input.press(id); el.classList.add('on'); };
+  const up = (e) => { e.preventDefault(); Input.release(id); el.classList.remove('on'); };
+  el.addEventListener('pointerdown', down);
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+}
+['a', 'b', 'start', 'select'].forEach(bindBtn);
 
 const KEYMAP = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   KeyX: 'a', KeyZ: 'b', Enter: 'start', ShiftLeft: 'select', ShiftRight: 'select'
 };
-
-document.querySelectorAll('.dbtn, .abtn, .sbtn').forEach(el => {
-  const b = el.id;
-  if (!['up', 'down', 'left', 'right', 'a', 'b', 'start', 'select'].includes(b)) return;
-  const down = (e) => { e.preventDefault(); Input.press(b); el.classList.add('on'); };
-  const up = (e) => { e.preventDefault(); Input.release(b); el.classList.remove('on'); };
-  el.addEventListener('pointerdown', down);
-  el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', up);
-  el.addEventListener('pointerleave', up);
-});
 window.addEventListener('keydown', (e) => {
   const b = KEYMAP[e.code];
   if (b) { e.preventDefault(); Input.press(b); }
@@ -37,6 +90,7 @@ window.onAndroidPause = () => { if (window.Howl) Howler.mute(true); };
 window.onAndroidResume = () => { if (window.Howl) Howler.mute(!!window.muted); };
 
 window.muted = false;
+window.zoomLevel = 1.25;
 function initSfx() {
   const mk = (src, opts) => new Howl(Object.assign({ src: [src], format: ['wav'], preload: true }, opts || {}));
   window.SFX = {
@@ -54,7 +108,7 @@ function initSfx() {
 const config = {
   type: Phaser.AUTO,
   width: 160,
-  height: 144,
+  height: 90,
   pixelArt: true,
   roundPixels: true,
   backgroundColor: '#9bbc0f',
@@ -63,6 +117,6 @@ const config = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
-  scene: [BootScene, TitleScene, GameScene]
+  scene: [BootScene, TitleScene, GameScene, UIScene]
 };
 window.game = new Phaser.Game(config);
