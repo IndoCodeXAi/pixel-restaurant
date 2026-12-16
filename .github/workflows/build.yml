@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Build debug APK (ARM64)
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          VERSION=$(grep -o 'versionName "[^"]*"' app/build.gradle | head -1 | cut -d'"' -f2)
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/PixelRestaurant-v${VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PixelRestaurant-APK
+          path: dist/*.apk
+
+      - name: Attach APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-build${{ github.run_number }}
+          name: Pixel Restaurant v1.0 (build ${{ github.run_number }})
+          body: |
+            APK Android ARM64 (Android 8.0+). Instal dengan mengunduh file .apk lalu buka.
+            Game offline penuh, gaya Game Boy original 160x144.
+          files: dist/*.apk
+          fail_on_unmatched_files: true
