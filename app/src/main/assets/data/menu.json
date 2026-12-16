@@ -1,0 +1,28 @@
+{
+  "ingredients": [
+    {"id": "beras",   "label": "Beras",   "price": 800},
+    {"id": "mie",     "label": "Mie",     "price": 900},
+    {"id": "ayam",    "label": "Ayam",    "price": 3500},
+    {"id": "telur",   "label": "Telur",   "price": 900},
+    {"id": "minyak",  "label": "Minyak",  "price": 600},
+    {"id": "kecap",   "label": "Kecap",   "price": 700},
+    {"id": "sayur",   "label": "Sayur",   "price": 800},
+    {"id": "teh",     "label": "Teh",     "price": 400},
+    {"id": "kopi",    "label": "Kopi",    "price": 1500},
+    {"id": "gula",    "label": "Gula",    "price": 500}
+  ],
+  "recipes": [
+    {"id": "nasi_goreng", "label": "Nasi Goreng", "unlockLevel": 1, "cookTime": 12,
+     "basePrice": 8000,  "cost": 3000, "ingredients": {"beras": 1, "minyak": 1, "kecap": 1, "telur": 1}},
+    {"id": "mie_goreng",  "label": "Mie Goreng",  "unlockLevel": 2, "cookTime": 10,
+     "basePrice": 7000,  "cost": 2500, "ingredients": {"mie": 1, "minyak": 1, "kecap": 1, "sayur": 1}},
+    {"id": "ayam_goreng", "label": "Ayam Goreng", "unlockLevel": 4, "cookTime": 16,
+     "basePrice": 13000, "cost": 5000, "ingredients": {"ayam": 1, "minyak": 1, "beras": 1}},
+    {"id": "telur_dadar", "label": "Telur Dadar", "unlockLevel": 1, "cookTime": 8,
+     "basePrice": 6000,  "cost": 2000, "ingredients": {"telur": 2, "minyak": 1}},
+    {"id": "es_teh",      "label": "Es Teh",      "unlockLevel": 1, "cookTime": 3,
+     "basePrice": 3000,  "cost": 900,  "ingredients": {"teh": 1, "gula": 1}},
+    {"id": "kopi",        "label": "Kopi",        "unlockLevel": 3, "cookTime": 4,
+     "basePrice": 4000,  "cost": 2000, "ingredients": {"kopi": 1, "gula": 1}}
+  ]
+}
