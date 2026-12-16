@@ -1,0 +1,66 @@
+name: Build APK (Phaser)
+
+on:
+  push:
+    branches: [phaser-rebuild]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle 8.6
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.6'
+
+      - name: Cleanup bootstrap leftovers
+        run: rm -rf pr-phaser payload2-url.txt bootstrap2.yml
+
+      - name: Generate chiptune SFX (deterministic)
+        run: python3 tools/gen_sfx.py
+
+      - name: Download Phaser & Howler (build-time only, runtime offline)
+        run: |
+          mkdir -p app/src/main/assets/www/js/lib
+          curl -sfL https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js -o app/src/main/assets/www/js/lib/phaser.min.js
+          curl -sfL https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js -o app/src/main/assets/www/js/lib/howler.min.js
+          ls -la app/src/main/assets/www/js/lib
+          test $(stat -c%s app/src/main/assets/www/js/lib/phaser.min.js) -gt 500000
+          test $(stat -c%s app/src/main/assets/www/js/lib/howler.min.js) -gt 10000
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/PixelRestaurant-Phaser-v2.0-build${GITHUB_RUN_NUMBER}.apk
+          ls -la dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-restaurant-phaser-apk
+          path: dist/*.apk
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: phaser-v2.0-build${{ github.run_number }}
+          name: Pixel Restaurant Phaser v2.0 build ${{ github.run_number }}
+          files: dist/*.apk
+          body: |
+            Rebuild engine dengan **Phaser 3.80.1** + **Howler.js 2.2.4** (dibundel offline di WebView).
+            APK ARM64 (Android 8.0+), gaya visual Game Boy 1989 160x144, 4 tingkat hijau.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
