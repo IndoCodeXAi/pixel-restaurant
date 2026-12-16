@@ -26,33 +26,14 @@ jobs:
           echo "d649b772cce359d8995b846207f103dca06cdca334afed71d5eaa7ab49d7bd19  payload.tgz" | sha256sum -c -
           tar tzf payload.tgz > /dev/null && echo TAR-OK
 
-      - name: Remove old SurfaceView engine sources
-        run: |
-          rm -rf app/src/main/java/com/pixelrestaurant/cooking
-          rm -rf app/src/main/java/com/pixelrestaurant/customers
-          rm -rf app/src/main/java/com/pixelrestaurant/economy
-          rm -rf app/src/main/java/com/pixelrestaurant/employees
-          rm -rf app/src/main/java/com/pixelrestaurant/engine
-          rm -rf app/src/main/java/com/pixelrestaurant/game
-          rm -rf app/src/main/java/com/pixelrestaurant/player
-          rm -rf app/src/main/java/com/pixelrestaurant/restaurant
-          rm -rf app/src/main/java/com/pixelrestaurant/save
-          rm -rf app/src/main/java/com/pixelrestaurant/ui
-          rm -rf app/src/main/assets/data
-          rm -rf app/src/main/assets/fonts
-          rm -rf app/src/main/assets/sounds
-          rm -rf app/src/main/assets/sprites
-          rm -rf app/src/main/assets/tiles
-          rm -f payload2-url.txt
-
-      - name: Extract payload
-        run: tar xzf payload.tgz && rm -f payload.tgz
-
-      - name: Commit to phaser-rebuild branch
+      - name: Rebuild phaser-rebuild branch from clean root
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b phaser-rebuild
+          git checkout phaser-rebuild
+          rm -rf app pr-phaser build.gradle settings.gradle gradle.properties README.md AGENTS.md .gitignore
+          tar xzf payload.tgz --strip-components=1
+          rm -f payload.tgz payload2-url.txt
           git add -A
-          git commit -m "Pixel Restaurant 2.0: Phaser + Howler rebuild (WebView, offline)" || true
+          git commit -m "Pixel Restaurant 2.0: Phaser + Howler rebuild (WebView, offline)"
           git push origin phaser-rebuild
